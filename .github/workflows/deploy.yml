@@ -1,12 +1,8 @@
 name: Deploy — Hostinger
 
 on:
-  # So dispara apos o workflow CI (ci.yml) terminar em main — deploy nunca
-  # roda com testes/lint/security scan quebrados ou ainda em andamento.
-  workflow_run:
-    workflows: ["CI"]
-    branches: [main]
-    types: [completed]
+  # Deploy automatico desativado: o script ci_deploy.py nao corresponde a
+  # topologia real da VPS (containers, borda nginx). Reativar so apos correcao.
   workflow_dispatch: {}
 
 concurrency:
@@ -17,8 +13,8 @@ jobs:
   deploy:
     name: Sync + build + cutover na VPS
     runs-on: ubuntu-latest
-    # workflow_dispatch (manual) sempre roda; via workflow_run, só se o CI passou.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    # Somente disparo manual (workflow_dispatch).
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v4
         with:
